@@ -511,3 +511,450 @@
         font-size: 26px;
     }
 }
+
+
+/* =========================================================
+   RESPONSIVE ECOMMERCE HOMEPAGE - 2026
+========================================================= */
+
+.home-page {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: clip;
+}
+
+.home-container {
+    width: min(1200px, calc(100% - 40px));
+    margin-inline: auto;
+}
+
+.home-page *,
+.home-page *::before,
+.home-page *::after {
+    box-sizing: border-box;
+}
+
+/* HERO */
+
+.home-hero {
+    width: 100%;
+}
+
+.home-hero__content {
+    min-height: 340px;
+    padding-block: 40px;
+}
+
+.home-hero__text {
+    min-width: 0;
+}
+
+.home-hero h1 {
+    font-size: clamp(34px, 5vw, 64px);
+    overflow-wrap: anywhere;
+}
+
+.home-hero p {
+    font-size: clamp(14px, 1.5vw, 17px);
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.section-heading h2 {
+    font-size: clamp(21px, 3vw, 28px);
+}
+
+/* CATEGORY GRID */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 18px);
+}
+
+.category-grid > * {
+    min-width: 0;
+}
+
+/* PRODUCT GRID */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 20px);
+    align-items: stretch;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    border-radius: 10px;
+}
+
+.product-card__image-wrapper {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+}
+
+.product-card__image {
+    max-width: 100%;
+}
+
+.product-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.product-card__name {
+    min-height: 42px;
+    overflow-wrap: anywhere;
+}
+
+.product-card__pricing {
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.product-card__button {
+    min-height: 44px;
+    margin-top: 10px;
+    touch-action: manipulation;
+}
+
+/* INFINITE SCROLL */
+
+.infinite-scroll-trigger {
+    width: 100%;
+    height: 20px;
+    margin-top: 20px;
+    pointer-events: none;
+}
+
+.infinite-scroll-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 30px 15px;
+    color: #666;
+    font-size: 14px;
+}
+
+.infinite-scroll-loading .spin {
+    color: #f68b1e;
+    font-size: 23px;
+}
+
+.infinite-scroll-error {
+    padding: 25px 15px;
+    text-align: center;
+}
+
+.infinite-scroll-error p {
+    color: #666;
+}
+
+.infinite-scroll-error button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background: #f68b1e;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.infinite-scroll-end {
+    padding: 35px 15px;
+    text-align: center;
+    color: #777;
+}
+
+.infinite-scroll-end span {
+    display: block;
+    color: #333;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.infinite-scroll-end p {
+    margin-top: 7px;
+    font-size: 13px;
+}
+
+/* PROMOTIONAL SECTION */
+
+.home-promo__content {
+    flex-wrap: wrap;
+}
+
+.home-promo__content > * {
+    min-width: 0;
+}
+
+/* =========================================================
+   LARGE LAPTOPS
+========================================================= */
+
+@media (min-width: 1400px) {
+    .home-container {
+        max-width: 1280px;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+/* =========================================================
+   SMALL LAPTOPS
+========================================================= */
+
+@media (max-width: 1100px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .home-hero__content {
+        gap: 20px;
+    }
+}
+
+/* =========================================================
+   TABLETS
+========================================================= */
+
+@media (max-width: 800px) {
+    .home-container {
+        width: calc(100% - 32px);
+    }
+
+    .home-hero__content {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding-block: 65px;
+    }
+
+    .home-hero__visual {
+        display: none;
+    }
+
+    .home-hero__text {
+        max-width: 650px;
+    }
+
+    .home-section {
+        padding-block: 42px;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .home-promo {
+        padding-block: 40px;
+    }
+}
+
+/* =========================================================
+   MOBILE DEVICES
+========================================================= */
+
+@media (max-width: 600px) {
+    .home-container {
+        width: calc(100% - 24px);
+    }
+
+    .home-hero__content {
+        padding-block: 48px;
+    }
+
+    .home-hero h1 {
+        font-size: clamp(34px, 9vw, 44px);
+        line-height: 1.12;
+    }
+
+    .home-hero p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .home-hero__button {
+        min-height: 46px;
+        padding: 12px 18px;
+    }
+
+    .home-section {
+        padding-block: 32px;
+    }
+
+    .section-heading {
+        margin-bottom: 18px;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .product-card {
+        border-radius: 7px;
+    }
+
+    .product-card__body {
+        padding: 10px;
+    }
+
+    .product-card__name {
+        min-height: 40px;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .product-card__category {
+        font-size: 10px;
+    }
+
+    .product-card__pricing {
+        margin: 8px 0;
+        padding-top: 8px;
+    }
+
+    .product-card__pricing strong {
+        font-size: 15px;
+    }
+
+    .product-card__pricing span {
+        font-size: 11px;
+    }
+
+    .product-card__button {
+        min-height: 40px;
+        font-size: 11px;
+        gap: 5px;
+        padding-inline: 5px;
+    }
+
+    .product-card__discount {
+        top: 7px;
+        left: 7px;
+        font-size: 9px;
+    }
+
+    .home-promo {
+        padding-block: 35px;
+    }
+
+    .home-promo__content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .home-promo h2 {
+        font-size: 25px;
+    }
+
+    .home-promo__button {
+        min-height: 44px;
+    }
+}
+
+/* =========================================================
+   VERY SMALL PHONES
+========================================================= */
+
+@media (max-width: 360px) {
+    .home-container {
+        width: calc(100% - 20px);
+    }
+
+    .product-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .product-card__image-wrapper {
+        aspect-ratio: 1.2 / 1;
+    }
+
+    .product-card__body {
+        padding: 13px;
+    }
+
+    .product-card__name {
+        font-size: 14px;
+    }
+
+    .product-card__pricing strong {
+        font-size: 17px;
+    }
+
+    .product-card__button {
+        font-size: 13px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+}
+
+/* =========================================================
+   TOUCH DEVICES
+========================================================= */
+
+@media (hover: none) {
+    .product-card:hover {
+        transform: none;
+        box-shadow: 0 2px 7px rgba(0, 0, 0, 0.06);
+    }
+
+    .product-card:hover .product-card__image {
+        transform: none;
+    }
+
+    .home-hero__button:hover {
+        transform: none;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

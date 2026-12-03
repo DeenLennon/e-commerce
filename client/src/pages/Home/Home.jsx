@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+    useEffect,
+    useMemo,
+    useState,
+    useRef,
+    useCallback,
+} from "react";
+
 import { Link, useNavigate } from "react-router-dom";
 import {
     FiArrowRight,
@@ -24,36 +31,150 @@ const Home = () => {
 
     const navigate = useNavigate();
 
+    // const [products, setProducts] = useState([]);
+    // const [categories, setCategories] = useState([]);
+
+    // const [loading, setLoading] = useState(true);
+    // const [addingProduct, setAddingProduct] = useState(null);
+    // const [error, setError] = useState("");
+    // // CART CONTEXT
+    // const { refreshCartCount } = useCart();
+
+    const PAGE_SIZE = 12;
+
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
 
     const [loading, setLoading] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
+
     const [addingProduct, setAddingProduct] = useState(null);
+
     const [error, setError] = useState("");
-    // CART CONTEXT
+    const [loadMoreError, setLoadMoreError] = useState("");
+
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
+
+    const loadMoreRef = useRef(null);
+    const loadingMoreRef = useRef(false);
+
     const { refreshCartCount } = useCart();
 
     useEffect(() => {
         loadStorefront();
     }, []);
 
-    const loadStorefront = async () => {
+    // const loadStorefront = async () => {
+    //     try {
+    //         setLoading(true);
+    //         setError("");
+
+    //         const [productsResponse, categoriesResponse] =
+    //             await Promise.all([
+    //                 getProducts(),
+    //                 getCategories(),
+    //             ]);
+
+
+    //         const loadedProducts =
+    //             productsResponse?.products ||
+    //             productsResponse?.data ||
+    //             productsResponse ||
+    //             [];
+
+    //         const loadedCategories =
+    //             categoriesResponse?.categories ||
+    //             categoriesResponse?.data ||
+    //             categoriesResponse ||
+    //             [];
+
+    //         setProducts(
+    //             Array.isArray(loadedProducts)
+    //                 ? loadedProducts
+    //                 : []
+    //         );
+
+    //         setCategories(
+    //             Array.isArray(loadedCategories)
+    //                 ? loadedCategories
+    //                 : []
+    //         );
+    //     } catch (err) {
+    //         console.error(
+    //             "Failed to load storefront:",
+    //             err
+    //         );
+
+    //         setError(
+    //             err?.response?.data?.message ||
+    //             "Unable to load products. Please try again."
+    //         );
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+
+    const getProductsFromResponse = (response) => {
+        const items =
+            response?.products ??
+            response?.data?.products ??
+            response?.data ??
+            response;
+
+        return Array.isArray(items) ? items : [];
+    };
+
+    const getPaginationInfo = (response, items, currentPage) => {
+        const pagination =
+            response?.pagination ??
+            response?.meta ??
+            response?.data?.pagination ??
+            response?.data?.meta ??
+            response;
+
+        if (typeof pagination?.hasMore === "boolean") {
+            return pagination.hasMore;
+        }
+
+        if (typeof pagination?.has_more === "boolean") {
+            return pagination.has_more;
+        }
+
+        const totalPages =
+            Number(
+                pagination?.totalPages ??
+                pagination?.total_pages ??
+                0
+            );
+
+        if (totalPages > 0) {
+            return currentPage < totalPages;
+        }
+
+        return items.length === PAGE_SIZE;
+    };
+
+    const loadStorefront = useCallback(async () => {
         try {
             setLoading(true);
             setError("");
+            setLoadMoreError("");
+
+            loadingMoreRef.current = false;
 
             const [productsResponse, categoriesResponse] =
                 await Promise.all([
-                    getProducts(),
+                    getProducts({
+                        page: 1,
+                        limit: PAGE_SIZE,
+                    }),
                     getCategories(),
                 ]);
 
-
             const loadedProducts =
-                productsResponse?.products ||
-                productsResponse?.data ||
-                productsResponse ||
-                [];
+                getProductsFromResponse(productsResponse);
 
             const loadedCategories =
                 categoriesResponse?.categories ||
@@ -72,11 +193,19 @@ const Home = () => {
                     ? loadedCategories
                     : []
             );
-        } catch (err) {
-            console.error(
-                "Failed to load storefront:",
-                err
+
+            setPage(1);
+
+            setHasMore(
+                getPaginationInfo(
+                    productsResponse,
+                    loadedProducts,
+                    1
+                )
             );
+
+        } catch (err) {
+            console.error("Failed to load storefront:", err);
 
             setError(
                 err?.response?.data?.message ||
@@ -85,7 +214,111 @@ const Home = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    const loadMoreProducts = useCallback(async () => {
+        if (
+            loading ||
+            loadingMoreRef.current ||
+            !hasMore ||
+            loadMoreError
+        ) {
+            return;
+        }
+
+        const nextPage = page + 1;
+
+        try {
+            loadingMoreRef.current = true;
+
+            setLoadingMore(true);
+            setLoadMoreError("");
+
+            const response = await getProducts({
+                page: nextPage,
+                limit: PAGE_SIZE,
+            });
+
+            const newProducts =
+                getProductsFromResponse(response);
+
+            // Prevent duplicate products.
+            setProducts((previousProducts) => {
+                const existingIds = new Set(
+                    previousProducts.map((product) => product.id)
+                );
+
+                const uniqueProducts = newProducts.filter(
+                    (product) => !existingIds.has(product.id)
+                );
+
+                return [
+                    ...previousProducts,
+                    ...uniqueProducts,
+                ];
+            });
+
+            setPage(nextPage);
+
+            setHasMore(
+                getPaginationInfo(
+                    response,
+                    newProducts,
+                    nextPage
+                )
+            );
+
+        } catch (err) {
+            console.error("Failed to load more products:", err);
+
+            setLoadMoreError(
+                err?.response?.data?.message ||
+                "Unable to load more products."
+            );
+        } finally {
+            loadingMoreRef.current = false;
+            setLoadingMore(false);
+        }
+    }, [page, hasMore, loading, loadMoreError]);
+
+    useEffect(() => {
+        loadStorefront();
+    }, [loadStorefront]);
+
+    useEffect(() => {
+        const target = loadMoreRef.current;
+
+        if (!target || !hasMore || loading || loadMoreError) {
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+
+                if (entry.isIntersecting) {
+                    loadMoreProducts();
+                }
+            },
+            {
+                root: null,
+                rootMargin: "300px",
+                threshold: 0,
+            }
+        );
+
+        observer.observe(target);
+
+        return () => {
+            observer.disconnect();
+        };
+
+    }, [
+        hasMore,
+        loading,
+        loadMoreError,
+        loadMoreProducts,
+    ]);
 
     const categoryProductCounts = useMemo(() => {
         const counts = {};
@@ -113,6 +346,32 @@ const Home = () => {
         setToastVisible(true);
     };
 
+    // const featuredProducts = useMemo(() => {
+    //     return products
+    //         .filter(
+    //             (product) =>
+    //                 product.status === "active" ||
+    //                 !product.status
+    //         )
+    //         .filter(
+    //             (product) =>
+    //                 Number(product.is_featured) === 1 ||
+    //                 product.is_featured === true
+    //         )
+    //         .slice(0, 8);
+    // }, [products]);
+
+    // const latestProducts = useMemo(() => {
+    //     return products
+    //         .filter(
+    //             (product) =>
+    //                 product.status === "active" ||
+    //                 !product.status
+    //         )
+    //         .slice(0, 8);
+    // }, [products]);
+
+
     const featuredProducts = useMemo(() => {
         return products
             .filter(
@@ -129,13 +388,11 @@ const Home = () => {
     }, [products]);
 
     const latestProducts = useMemo(() => {
-        return products
-            .filter(
-                (product) =>
-                    product.status === "active" ||
-                    !product.status
-            )
-            .slice(0, 8);
+        return products.filter(
+            (product) =>
+                product.status === "active" ||
+                !product.status
+        );
     }, [products]);
 
     const formatPrice = (price) => {
@@ -447,7 +704,7 @@ const Home = () => {
                             </Link>
                         </div>
 
-                        {latestProducts.length === 0 ? (
+                        {/* {latestProducts.length === 0 ? (
                             <div className="home-empty">
                                 <p>
                                     No products are available
@@ -477,6 +734,72 @@ const Home = () => {
                                     )
                                 )}
                             </div>
+                        )} */}
+
+                        {latestProducts.length === 0 ? (
+                            <div className="home-empty">
+                                <p>No products are available right now.</p>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="product-grid">
+                                    {latestProducts.map((product) => (
+                                        <ProductCard
+                                            key={product.id}
+                                            product={product}
+                                            image={getProductImage(product)}
+                                            formatPrice={formatPrice}
+                                            addingProduct={addingProduct}
+                                            onAddToCart={handleAddToCart}
+                                        />
+                                    ))}
+                                </div>
+
+                                {/* INFINITE SCROLL */}
+
+                                {hasMore && !loadMoreError && (
+                                    <div
+                                        ref={loadMoreRef}
+                                        className="infinite-scroll-trigger"
+                                        aria-hidden="true"
+                                    />
+                                )}
+
+                                {/* LOADING MORE PRODUCTS */}
+
+                                {loadingMore && (
+                                    <div className="infinite-scroll-loading">
+                                        <FiLoader className="spin" />
+                                        <span>Loading more products...</span>
+                                    </div>
+                                )}
+
+                                {/* RETRY */}
+
+                                {loadMoreError && (
+                                    <div className="infinite-scroll-error">
+                                        <p>{loadMoreError}</p>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setLoadMoreError("");
+                                            }}
+                                        >
+                                            Try Again
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* END OF PRODUCTS */}
+
+                                {!hasMore && latestProducts.length > 0 && (
+                                    <div className="infinite-scroll-end">
+                                        <span>You've reached the end!</span>
+                                        <p>You've seen all available products.</p>
+                                    </div>
+                                )}
+                            </>
                         )}
 
                     </div>

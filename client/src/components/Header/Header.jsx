@@ -421,7 +421,7 @@ const Header = () => {
 
                     {/* USER ACCOUNT */}
                     <Link
-                        to={isLoggedIn ? "/account" : "/login"}
+                        to={isLoggedIn ? "/profile" : "/login"}
                         className="store-header__account"
                         onClick={closeMobileMenu}
                     >
@@ -447,8 +447,8 @@ const Header = () => {
                                 {loading
                                     ? "Loading..."
                                     : isLoggedIn
-                                        ? `Hello, ${user.first_name || "Welcome"}`
-                                        : "Hello, Sign in"}
+                                        ? "Welcome"
+                                        : "Signin"}
                             </small>
 
                             <span>
@@ -557,7 +557,7 @@ const Header = () => {
                     </Link>
 
                     <Link
-                        to={isLoggedIn ? "/account" : "/login"}
+                        to={isLoggedIn ? "/profile" : "/login"}
                         onClick={closeMobileMenu}
                     >
                         {isLoggedIn ? "My Account" : "Login / Account"}

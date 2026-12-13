@@ -320,23 +320,6 @@ const Home = () => {
         loadMoreProducts,
     ]);
 
-    const categoryProductCounts = useMemo(() => {
-        const counts = {};
-
-        products.forEach((product) => {
-            const categoryId =
-                product.category_id ??
-                product.category?.id;
-
-            if (categoryId == null) return;
-
-            counts[categoryId] =
-                (counts[categoryId] || 0) + 1;
-        });
-
-        return counts;
-    }, [products]);
-
     // TOAST NOTIFICATION
     const [toastVisible, setToastVisible] = useState(false);
     const [toastMessage, setToastMessage] = useState("");
@@ -494,9 +477,6 @@ const Home = () => {
                     <div className="home-container home-hero__content">
 
                         <div className="home-hero__text">
-                            <span className="home-hero__badge">
-                                NEW COLLECTIONS
-                            </span>
 
                             <h1>
                                 Discover the latest
@@ -563,47 +543,34 @@ const Home = () => {
                             </Link>
                         </div>
 
-
                         <div className="category-grid">
+                            {categories.slice(0, 8).map((category) => (
+                                <CategoryCard
+                                    key={category.id}
+                                    category={{
+                                        ...category,
 
-                            {categories
-                                .slice(0, 8)
-                                .map((category) => (
+                                        image: category.image_url
+                                            ? getImageUrl(category.image_url)
+                                            : category.image
+                                                ? getImageUrl(category.image)
+                                                : "",
 
-                                    <CategoryCard
-                                        key={category.id}
-
-                                        category={{
-                                            ...category,
-
-                                            image: category.image_url
-                                                ? getImageUrl(
-                                                    category.image_url
-                                                )
-                                                : category.image
-                                                    ? getImageUrl(
-                                                        category.image
-                                                    )
-                                                    : "",
-
-                                            product_count:
-                                                categoryProductCounts[
-                                                category.id
-                                                ] || 0,
-                                        }}
-
-                                        onClick={() => {
-                                            navigate(
-                                                `/products?category=${category.slug ||
-                                                category.id
-                                                }`
-                                            );
-                                        }}
-                                    />
-
-                                ))}
-
+                                        // Preserve the accurate count returned by the API.
+                                        product_count:
+                                            category.product_count ??
+                                            category.products_count ??
+                                            0,
+                                    }}
+                                    onClick={() => {
+                                        navigate(
+                                            `/products?category=${category.slug || category.id}`
+                                        );
+                                    }}
+                                />
+                            ))}
                         </div>
+
 
 
                     </div>
@@ -634,9 +601,6 @@ const Home = () => {
 
                             <div className="section-heading">
                                 <div>
-                                    <span className="section-heading__eyebrow">
-                                        FEATURED
-                                    </span>
 
                                     <h2>
                                         Featured Products
@@ -686,10 +650,6 @@ const Home = () => {
 
                         <div className="section-heading">
                             <div>
-                                <span className="section-heading__eyebrow">
-                                    JUST IN
-                                </span>
-
                                 <h2>
                                     Latest Products
                                 </h2>
@@ -703,38 +663,6 @@ const Home = () => {
                                 <FiChevronRight />
                             </Link>
                         </div>
-
-                        {/* {latestProducts.length === 0 ? (
-                            <div className="home-empty">
-                                <p>
-                                    No products are available
-                                    right now.
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="product-grid">
-                                {latestProducts.map(
-                                    (product) => (
-                                        <ProductCard
-                                            key={product.id}
-                                            product={product}
-                                            image={getProductImage(
-                                                product
-                                            )}
-                                            formatPrice={
-                                                formatPrice
-                                            }
-                                            addingProduct={
-                                                addingProduct
-                                            }
-                                            onAddToCart={
-                                                handleAddToCart
-                                            }
-                                        />
-                                    )
-                                )}
-                            </div>
-                        )} */}
 
                         {latestProducts.length === 0 ? (
                             <div className="home-empty">
@@ -795,7 +723,6 @@ const Home = () => {
 
                                 {!hasMore && latestProducts.length > 0 && (
                                     <div className="infinite-scroll-end">
-                                        <span>You've reached the end!</span>
                                         <p>You've seen all available products.</p>
                                     </div>
                                 )}
@@ -818,7 +745,6 @@ const Home = () => {
                             <h2>
                                 Upgrade your setup
                             </h2>
-
                             <p>
                                 Discover quality technology
                                 for work, entertainment and

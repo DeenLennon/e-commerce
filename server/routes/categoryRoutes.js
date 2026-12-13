@@ -1,51 +1,43 @@
+
 const express = require("express");
 
 const {
-  getCategories,
-  getCategoryBySlug,
-  getCategoryById,
-  createNewCategory,
-  updateExistingCategory,
-  deleteExistingCategory,
+    getCategories,
+    getCategoryBySlug,
+    getCategoryById,
+    createNewCategory,
+    updateExistingCategory,
+    deleteExistingCategory,
 } = require("../controllers/categoryController");
 
 const {
-  protect,
-} = require("../middleware/authMiddleware");
-
-const {
-  adminOnly,
-} = require("../middleware/adminMiddleware");
-
+    protectAdmin,
+} = require("../middleware/adminAuthMiddleware");
 
 const router = express.Router();
 
+// Public category routes
 router.get("/", getCategories);
-
 router.get("/slug/:slug", getCategoryBySlug);
-
 router.get("/:id", getCategoryById);
 
-// Admin
+// Admin category management
 router.post(
-  "/",
-  protect,
-  adminOnly,
-  createNewCategory
+    "/",
+    protectAdmin,
+    createNewCategory
 );
 
 router.put(
-  "/:id",
-  protect,
-  adminOnly,
-  updateExistingCategory
+    "/:id",
+    protectAdmin,
+    updateExistingCategory
 );
 
 router.delete(
-  "/:id",
-  protect,
-  adminOnly,
-  deleteExistingCategory
+    "/:id",
+    protectAdmin,
+    deleteExistingCategory
 );
 
 module.exports = router;

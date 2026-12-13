@@ -1,0 +1,109 @@
+
+.support-sidebar {
+    width: 100%;
+    padding: 24px 18px;
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 12px;
+
+    .support-sidebar-heading {
+        padding: 0 8px 18px;
+        border-bottom: 1px solid #eee;
+
+        h3 {
+            margin: 0 0 7px;
+            color: #222;
+            font-size: 17px;
+            font-weight: 750;
+        }
+
+        p {
+            margin: 0;
+            color: #888;
+            font-size: 13px;
+        }
+    }
+
+    .support-sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 16px;
+    }
+
+    .support-sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 45px;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: #555;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 550;
+        line-height: 1.4;
+        transition: background 0.2s ease, color 0.2s ease;
+
+        svg {
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        &:hover {
+            background: #fff5eb;
+            color: #e87508;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #f68b1e;
+            outline-offset: 2px;
+        }
+
+        &.active {
+            background: #fff0df;
+            border-color: #ffdfbd;
+            color: #e87508;
+            font-weight: 700;
+        }
+    }
+}
+
+/* Tablet and mobile */
+@media (max-width: 768px) {
+    .support-sidebar {
+        padding: 18px 14px;
+
+        .support-sidebar-nav {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .support-sidebar-link {
+            min-width: 0;
+            font-size: 12px;
+            gap: 8px;
+            padding: 10px 8px;
+        }
+    }
+}
+
+/* Small mobile */
+@media (max-width: 420px) {
+    .support-sidebar {
+        .support-sidebar-nav {
+            grid-template-columns: 1fr;
+        }
+
+        .support-sidebar-link {
+            font-size: 13px;
+        }
+    }
+}

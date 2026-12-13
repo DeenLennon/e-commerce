@@ -185,7 +185,7 @@ const Footer = () => {
                                 </span>
                             </a>
 
-                            <a href="mailto:support@shophub.com">
+                            <a href="mailto:lennonabu21@yahoo.com">
                                 <FiMail />
                                 <span>
                                     lennonabu21@yahoo.com
@@ -252,7 +252,7 @@ const Footer = () => {
                             Returns & Refunds
                         </Link>
 
-                        <Link to="/orders">
+                        <Link to="/track-order">
                             Track Your Order
                         </Link>
 
@@ -303,21 +303,27 @@ const Footer = () => {
                         <div className="footer-socials">
 
                             <a
-                                href="#facebook"
+                                href="https://www.facebook.com/akoramo.lennon"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 aria-label="Facebook"
                             >
                                 <FiFacebook />
                             </a>
 
                             <a
-                                href="#instagram"
+                                href="https://www.instagram.com/abulennon/"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 aria-label="Instagram"
                             >
                                 <FiInstagram />
                             </a>
 
                             <a
-                                href="#twitter"
+                                href="https://x.com/deenlennon"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 aria-label="Twitter"
                             >
                                 <FiTwitter />

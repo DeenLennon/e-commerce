@@ -20,6 +20,9 @@ import Categories from "./admin/Categories/Categories";
 import Customers from "./admin/Customers/Customers";
 import AdminLogin from "./admin/adminLogin/AdminLogin";
 import Settings from "./admin/settings/Settings";
+import SupportMessages from "./admin/SupportMessages/SupportMessages";
+import AdminForgotPassword from "./admin/AdminForgotPassword/AdminForgotPassword";
+import AdminResetPassword from "./admin/AdminResetPassword/AdminResetPassword";
 
 // =====================================================
 // CUSTOMER PAGES
@@ -29,9 +32,21 @@ import Home from "./pages/Home/Home";
 import ProductsPage from "./pages/Products/Products";
 import ProductDetails from "./pages/ProductDetails/ProductDetails";
 
+// CUSTOMER SUPPORT PAGES
+
+import ContactUs from "./pages/Supports/ContactUs";
+import HelpCenter from "./pages/Supports/HelpCenter";
+import ShippingInformation from "./pages/Supports/ShippingInformation";
+import ReturnsRefunds from "./pages/Supports/ReturnsRefunds";
+import TrackOrder from "./pages/Supports/TrackOrder";
+import FAQ from "./pages/Supports/FAQ";
+import MySupportMessages from "./pages/Supports/MySupportMessages";
+
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
 import Profile from "./pages/Profile/Profile";
+import ForgotPassword from "./pages/Auth/ForgotPassword";
+import ResetPassword from "./pages/Auth/ResetPassword";
 
 import Cart from "./pages/Cart/Cart";
 import Checkout from "./pages/Checkout/Checkout";
@@ -85,6 +100,16 @@ function App() {
         element={<Profile />}
       />
 
+      <Route
+        path="/forgot-password"
+        element={<ForgotPassword />}
+      />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPassword />}
+      />
+
 
       {/* =====================================================
           CUSTOMER CART
@@ -129,6 +154,56 @@ function App() {
       <Route
         path="/admin/login"
         element={<AdminLogin />}
+      />
+
+      <Route
+        path="/admin/forgot-password"
+        element={<AdminForgotPassword />}
+      />
+
+      <Route
+        path="/admin/reset-password"
+        element={<AdminResetPassword />}
+      />
+
+      {/* CUSTOMER SUPPORT */}
+
+      <Route
+        path="/contact"
+        element={<ContactUs />}
+      />
+
+      <Route
+        path="/help"
+        element={<HelpCenter />}
+      />
+
+      
+
+      <Route
+        path="/shipping"
+        element={<ShippingInformation />}
+      />
+      
+
+      <Route
+        path="/returns"
+        element={<ReturnsRefunds />}
+      />
+
+      <Route
+        path="/track-order"
+        element={<TrackOrder />}
+      />
+
+      <Route
+        path="/my-support-messages"
+        element={<MySupportMessages />}
+      />
+
+      <Route
+        path="/faq"
+        element={<FAQ />}
       />
 
       {/*PROTECTED ADMIN AREA*/}
@@ -189,10 +264,16 @@ function App() {
             element={<Customers />}
           />
 
-           <Route 
-            path="settings" 
-            element={<Settings />} 
-           />
+          <Route
+            path="settings"
+            element={<Settings />}
+          />
+
+          {/* Support Messages */}
+          <Route
+            path="support-messages"
+            element={<SupportMessages />}
+          />
 
         </Route>
 

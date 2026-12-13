@@ -16,7 +16,8 @@ import "./AdminLogin.scss";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+
+  const { loginAdmin } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,7 +38,7 @@ const AdminLogin = () => {
     try {
       setLoading(true);
 
-      const response = await login(
+      const response = await loginAdmin(
         email.trim(),
         password
       );
@@ -54,7 +55,7 @@ const AdminLogin = () => {
     } catch (err) {
       setError(
         err?.response?.data?.message ||
-          "Unable to sign in. Please try again."
+        "Unable to sign in. Please try again."
       );
     } finally {
       setLoading(false);
@@ -155,7 +156,7 @@ const AdminLogin = () => {
             </label>
 
             <Link
-              to="/forgot-password"
+              to="/admin/forgot-password"
               className="admin-login__forgot"
             >
               Forgot password?

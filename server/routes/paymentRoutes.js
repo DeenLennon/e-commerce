@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const {
@@ -5,19 +6,23 @@ const {
     verifyPayment,
 } = require("../controllers/paymentController");
 
-const { protect } = require("../middleware/authMiddleware");
+const {
+    protectCustomer,
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
+// Initialize a payment for the logged-in customer
 router.post(
     "/initialize",
-    protect,
+    protectCustomer,
     initializePayment
 );
 
+// Verify a payment belonging to the logged-in customer
 router.get(
     "/verify/:reference",
-    protect,
+    protectCustomer,
     verifyPayment
 );
 

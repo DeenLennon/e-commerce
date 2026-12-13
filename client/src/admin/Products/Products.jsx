@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  getProducts,
+  getAdminProducts,
   deleteProduct,
 } from "../../services/productService";
 import "./Products.scss";
@@ -18,6 +18,59 @@ const Products = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
+  // useEffect(() => {
+  //   let cancelled = false;
+
+  //   const fetchProducts = async () => {
+  //     try {
+  //       setLoading(true);
+  //       setError("");
+
+  //       const response = await getProducts();
+
+  //       console.log("ADMIN PRODUCTS RESPONSE:", response);
+  //       const productData =
+  //         Array.isArray(response)
+  //           ? response
+  //           : Array.isArray(response?.data)
+  //             ? response.data
+  //             : Array.isArray(response?.products)
+  //               ? response.products
+  //               : Array.isArray(response?.data?.products)
+  //                 ? response.data.products
+  //                 : Array.isArray(response?.data?.data)
+  //                   ? response.data.data
+  //                   : [];
+
+  //       console.log("ADMIN PRODUCTS ARRAY:", productData);
+
+  //       if (!cancelled) {
+  //         setProducts(productData);
+  //       }
+  //     } catch (error) {
+  //       console.error("Failed to load products:", error);
+
+  //       if (!cancelled) {
+  //         setError(
+  //           error.response?.data?.message ||
+  //           error.message ||
+  //           "Failed to load products"
+  //         );
+  //       }
+  //     } finally {
+  //       if (!cancelled) {
+  //         setLoading(false);
+  //       }
+  //     }
+  //   };
+
+  //   fetchProducts();
+
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -26,26 +79,23 @@ const Products = () => {
         setLoading(true);
         setError("");
 
-        const response = await getProducts();
+        // Fetch ALL products for the admin dashboard
+        const response = await getAdminProducts();
 
         console.log("ADMIN PRODUCTS RESPONSE:", response);
 
-        const productData =
-          Array.isArray(response)
-            ? response
-            : Array.isArray(response?.data)
-              ? response.data
-              : Array.isArray(response?.products)
-                ? response.products
-                : [];
+        const productData = Array.isArray(response?.products)
+          ? response.products
+          : [];
 
         console.log("ADMIN PRODUCTS ARRAY:", productData);
 
         if (!cancelled) {
           setProducts(productData);
         }
+
       } catch (error) {
-        console.error("Failed to load products:", error);
+        console.error("Failed to load admin products:", error);
 
         if (!cancelled) {
           setError(
@@ -54,6 +104,7 @@ const Products = () => {
             "Failed to load products"
           );
         }
+
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -67,6 +118,7 @@ const Products = () => {
       cancelled = true;
     };
   }, []);
+
 
   const handleDelete = async (product) => {
     const confirmed = window.confirm(
@@ -109,31 +161,31 @@ const Products = () => {
 
   const getProductImage = (product) => {
     if (!product) {
-        return null;
+      return null;
     }
 
     // Your API returns the image here
     if (product.image_url) {
-        return product.image_url;
+      return product.image_url;
     }
 
     // Optional fallback for future API responses
     if (Array.isArray(product.images) && product.images.length > 0) {
-        const primaryImage = product.images.find(
-            (image) =>
-                image.is_primary === 1 ||
-                image.is_primary === true
-        );
+      const primaryImage = product.images.find(
+        (image) =>
+          image.is_primary === 1 ||
+          image.is_primary === true
+      );
 
-        return (
-            primaryImage?.image_url ||
-            product.images[0]?.image_url ||
-            null
-        );
+      return (
+        primaryImage?.image_url ||
+        product.images[0]?.image_url ||
+        null
+      );
     }
 
     return null;
-};
+  };
 
   const getStatusLabel = (status) => {
     switch (status) {
@@ -454,38 +506,90 @@ const Products = () => {
                   return (
                     <tr key={product.id}>
                       {/* Product */}
-                      <td>
+                      {/* <td>
+
                         <div className="product-info">
                           <div className="product-image">
                             {imageUrl ? (
                               <img
                                 src={getImageUrl(imageUrl)}
                                 alt={product.name}
+                                loading="lazy"
                                 onError={(event) => {
-                                  console.error(
-                                    "Failed to load product image:",
-                                    getImageUrl(imageUrl)
-                                  );
+                                  event.currentTarget.style.display = "none";
+                                  event.currentTarget.parentElement
+                                    .classList.add("image-failed");
                                 }}
                               />
-                            ) : (
-                              <div className="product-image-placeholder">
-                                📦
-                              </div>
-                            )}
+                            ) : null}
+
+                            <div className="product-image-placeholder">
+                              📦
+                            </div>
                           </div>
 
                           <div className="product-details">
-                            <strong>
-                              {product.name}
+                            <strong>{product.name}</strong>
+
+                            <span>
+                              {product.slug
+                                ? `/${product.slug}`
+                                : "Product"}
+                            </span>
+                          </div>
+                        </div>
+                      </td> */}
+
+                      {/* Product */}
+                      <td className="product-cell">
+                        <div className="product-info">
+
+                          {/* Product image */}
+                          <div
+                            className={`product-image ${imageUrl ? "has-image" : "no-image"
+                              }`}
+                          >
+                            {imageUrl && (
+                              <img
+                                src={getImageUrl(imageUrl)}
+                                alt={product.name || "Product"}
+                                loading="lazy"
+                                onLoad={(event) => {
+                                  event.currentTarget.parentElement
+                                    .classList.add("image-loaded");
+                                }}
+                                onError={(event) => {
+                                  event.currentTarget.style.display = "none";
+
+                                  event.currentTarget.parentElement
+                                    .classList.add("image-failed");
+                                }}
+                              />
+                            )}
+
+                            <div className="product-image-placeholder">
+                              <span>📦</span>
+                              <small>No image</small>
+                            </div>
+                          </div>
+
+                          {/* Product information */}
+                          <div className="product-details">
+                            <strong title={product.name}>
+                              {product.name || "Unnamed Product"}
                             </strong>
 
-                            {product.slug && (
-                              <span>
-                                /{product.slug}
+                            <div className="product-meta">
+                              <span className="product-slug">
+                                {product.slug || "No product slug"}
                               </span>
-                            )}
+                            </div>
+
+                            <span className="product-id">
+                              ID: #{product.id}
+                            </span>
                           </div>
+
                         </div>
                       </td>
 

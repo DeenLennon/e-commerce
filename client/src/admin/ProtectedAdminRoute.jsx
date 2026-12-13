@@ -1,45 +1,59 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+
+import {
+    Navigate,
+    Outlet,
+    useLocation,
+} from "react-router-dom";
 
 import useAuth from "../hooks/useAuth";
 
 const ProtectedAdminRoute = () => {
-  const { user, loading } = useAuth();
-  const location = useLocation();
+    const {
+        admin,
+        adminLoading,
+    } = useAuth();
 
-  // Wait for /auth/me
-  if (loading) {
-    return (
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: "16px",
-        }}
-      >
-        Checking authentication...
-      </div>
-    );
-  }
+    const location = useLocation();
 
-  // Not logged in
-  if (!user) {
-    return (
-      <Navigate
-        to="/admin/login"
-        replace
-        state={{ from: location }}
-      />
-    );
-  }
+    // Wait for the admin session check
+    if (adminLoading) {
+        return (
+            <div
+                style={{
+                    minHeight: "100vh",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "16px",
+                }}
+            >
+                Checking administrator authentication...
+            </div>
+        );
+    }
 
-  // Logged in but not admin
-  if (user.role !== "admin") {
-    return <Navigate to="/" replace />;
-  }
+    // No administrator session
+    if (!admin) {
+        return (
+            <Navigate
+                to="/admin/login"
+                replace
+                state={{ from: location }}
+            />
+        );
+    }
 
-  return <Outlet />;
+    // Reject non-admin accounts
+    if (admin.role !== "admin") {
+        return (
+            <Navigate
+                to="/"
+                replace
+            />
+        );
+    }
+
+    return <Outlet />;
 };
 
 export default ProtectedAdminRoute;

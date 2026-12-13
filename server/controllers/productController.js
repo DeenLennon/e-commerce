@@ -56,6 +56,38 @@ const getProducts = async (req, res) => {
 };
 
 // ============================================================
+// GET ALL PRODUCTS FOR ADMIN
+// GET /api/admin/products
+// ============================================================
+
+const getAdminProducts = async (req, res) => {
+    try {
+        const products = await getAllProducts();
+
+        return res.status(200).json({
+            success: true,
+            products,
+            pagination: {
+                page: 1,
+                limit: products.length,
+                total: products.length,
+                totalPages: 1,
+                hasNextPage: false,
+                hasPreviousPage: false,
+            },
+        });
+
+    } catch (error) {
+        console.error("Get admin products error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch admin products.",
+        });
+    }
+};
+
+// ============================================================
 // GET /api/products/:id
 // ============================================================
 const getProductById = async (req, res) => {
@@ -812,6 +844,7 @@ const deleteExistingProduct = async (req, res) => {
 
 module.exports = {
   getProducts,
+  getAdminProducts,
   getProductById,
   getProductBySlug,
   createNewProduct,

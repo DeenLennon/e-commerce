@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 
 import useAuth from "../../hooks/useAuth";
 
@@ -66,7 +66,7 @@ const Login = () => {
 
       setError(
         error.response?.data?.message ||
-          "Unable to login. Please try again."
+        "Unable to login. Please try again."
       );
     } finally {
       setLoading(false);
@@ -132,6 +132,11 @@ const Login = () => {
               autoComplete="current-password"
               disabled={loading}
             />
+            <div className="login-forgot-password">
+              <Link to="/forgot-password">
+                Forgot Password?
+              </Link>
+            </div>
           </div>
 
           <button

@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const {
@@ -9,44 +10,28 @@ const {
     deleteMyAddress,
 } = require("../controllers/addressController");
 
-const { protect } = require("../middleware/authMiddleware");
+const {
+    protectCustomer,
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-router.get(
-    "/",
-    protect,
-    getMyAddresses
-);
+// Get all addresses belonging to the logged-in customer
+router.get("/", protectCustomer, getMyAddresses);
 
-router.get(
-    "/:id",
-    protect,
-    getMyAddress
-);
+// Get a specific customer address
+router.get("/:id", protectCustomer, getMyAddress);
 
-router.post(
-    "/",
-    protect,
-    createMyAddress
-);
+// Create a new address
+router.post("/", protectCustomer, createMyAddress);
 
-router.put(
-    "/:id",
-    protect,
-    updateMyAddress
-);
+// Update an existing address
+router.put("/:id", protectCustomer, updateMyAddress);
 
-router.put(
-    "/:id/default",
-    protect,
-    setDefaultMyAddress
-);
+// Set an address as the default address
+router.put("/:id/default", protectCustomer, setDefaultMyAddress);
 
-router.delete(
-    "/:id",
-    protect,
-    deleteMyAddress
-);
+// Delete an address
+router.delete("/:id", protectCustomer, deleteMyAddress);
 
 module.exports = router;

@@ -1,24 +1,21 @@
+
 const express = require("express");
 
 const {
-  getProductImages,
-  uploadProductImage,
-  setPrimaryProductImage,
-  updateProductImageOrder,
-  deleteProductImage,
+    getProductImages,
+    uploadProductImage,
+    setPrimaryProductImage,
+    updateProductImageOrder,
+    deleteProductImage,
 } = require("../controllers/productImageController");
 
 const {
-  uploadProductImage: uploadProductImageMiddleware,
+    uploadProductImage: uploadProductImageMiddleware,
 } = require("../middleware/uploadMiddleware");
 
 const {
-  protect,
-} = require("../middleware/authMiddleware");
-
-const {
-  adminOnly,
-} = require("../middleware/adminMiddleware");
+    protectAdmin,
+} = require("../middleware/adminAuthMiddleware");
 
 const router = express.Router();
 
@@ -29,8 +26,8 @@ const router = express.Router();
 */
 
 router.get(
-  "/products/:productId/images",
-  getProductImages
+    "/products/:productId/images",
+    getProductImages
 );
 
 /*
@@ -39,45 +36,33 @@ router.get(
 |--------------------------------------------------------------------------
 */
 
-/*
- * Upload multiple product images.
- *
- * Frontend field name:
- * images
- *
- * Maximum:
- * 10 images
- */
+// Upload multiple product images
 router.post(
-  "/products/:productId/images",
-  protect,
-  adminOnly,
-  uploadProductImageMiddleware.array(
-    "images",
-    10
-  ),
-  uploadProductImage
+    "/products/:productId/images",
+    protectAdmin,
+    uploadProductImageMiddleware.array("images", 10),
+    uploadProductImage
 );
 
+// Set primary image
 router.put(
-  "/products/:productId/images/:imageId/primary",
-  protect,
-  adminOnly,
-  setPrimaryProductImage
+    "/products/:productId/images/:imageId/primary",
+    protectAdmin,
+    setPrimaryProductImage
 );
 
+// Update image order
 router.put(
-  "/products/:productId/images/:imageId/order",
-  protect,
-  adminOnly,
-  updateProductImageOrder
+    "/products/:productId/images/:imageId/order",
+    protectAdmin,
+    updateProductImageOrder
 );
 
+// Delete product image
 router.delete(
-  "/products/:productId/images/:imageId",
-  protect,
-  adminOnly,
-  deleteProductImage
+    "/products/:productId/images/:imageId",
+    protectAdmin,
+    deleteProductImage
 );
 
 module.exports = router;

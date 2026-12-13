@@ -1,9 +1,33 @@
+
 const express = require("express");
 
 const {
-  getDashboardStats,
-  getCustomers,
-  createCustomer,
+    adminLogin,
+    adminGetMe,
+    adminLogout,
+    adminForgotPassword,
+    adminResetPassword,
+} = require("../controllers/adminAuthController");
+
+const {
+    forgotPasswordLimiter,
+    resetPasswordLimiter,
+} = require("../middleware/authRateLimit");
+
+const { protectAdmin } = require("../middleware/adminAuthMiddleware");
+
+const {
+    getSupportMessages,
+    getSupportMessageById,
+    updateSupportMessageStatus,
+    replyToSupportMessage,
+    deleteSupportMessage,
+} = require("../controllers/supportController");
+
+const {
+    getDashboardStats,
+    getCustomers,
+    createCustomer,
 } = require("../controllers/adminController");
 
 const {
@@ -19,88 +43,96 @@ const {
     clearNotifications,
 } = require("../controllers/notificationController");
 
-const { protect } = require("../middleware/authMiddleware");
-const { adminOnly } = require("../middleware/adminMiddleware");
-
 const router = express.Router();
 
-// GET /api/admin/dashboard
-router.get("/dashboard", protect, adminOnly, getDashboardStats);
+// ADMIN AUTHENTICATION
+router.post("/login", adminLogin);
+router.get("/me", protectAdmin, adminGetMe);
+router.post("/logout", adminLogout);
 
-// GET /api/admin/customers
-router.get("/customers", protect, adminOnly, getCustomers);
+router.post(
+    "/forgot-password",
+    forgotPasswordLimiter,
+    adminForgotPassword
+);
 
-router.post("/customers", protect, adminOnly, createCustomer);
+router.post(
+    "/reset-password",
+    resetPasswordLimiter,
+    adminResetPassword
+);
+
+// DASHBOARD
+router.get("/dashboard", protectAdmin, getDashboardStats);
+
+// CUSTOMERS
+router.get("/customers", protectAdmin, getCustomers);
+router.post("/customers", protectAdmin, createCustomer);
 
 // ADMIN SETTINGS
+router.get("/settings/profile", protectAdmin, getAdminProfile);
+router.put("/settings/profile", protectAdmin, updateAdminProfile);
+router.put("/settings/password", protectAdmin, changeAdminPassword);
 
-// GET /api/admin/settings/profile
-router.get(
-    "/settings/profile",
-    protect,
-    adminOnly,
-    getAdminProfile
-);
+// NOTIFICATIONS
+router.get("/notifications", protectAdmin, getNotifications);
 
-// PUT /api/admin/settings/profile
-router.put(
-    "/settings/profile",
-    protect,
-    adminOnly,
-    updateAdminProfile
-);
-
-// PUT /api/admin/settings/password
-router.put(
-    "/settings/password",
-    protect,
-    adminOnly,
-    changeAdminPassword
-);
-
-// GET /api/admin/notifications
-router.get(
-    "/notifications",
-    protect,
-    adminOnly,
-    getNotifications
-);
-
-// PATCH /api/admin/notifications/read-all
 router.patch(
     "/notifications/read-all",
-    protect,
-    adminOnly,
+    protectAdmin,
     markAllNotificationsAsRead
 );
 
-// PATCH /api/admin/notifications/:id/read
 router.patch(
     "/notifications/:id/read",
-    protect,
-    adminOnly,
+    protectAdmin,
     markNotificationAsRead
 );
 
-// DELETE /api/admin/notifications
 router.delete(
     "/notifications",
-    protect,
-    adminOnly,
+    protectAdmin,
     clearNotifications
 );
 
-// GET /api/admin/test
-router.get("/test", protect, adminOnly, (req, res) => {
-  res.json({
-    success: true,
-    message: "Admin authorization successful",
-    user: {
-      id: req.user.id,
-      email: req.user.email,
-      role: req.user.role,
-    },
-  });
+// ADMIN TEST
+router.get("/test", protectAdmin, (req, res) => {
+    res.json({
+        success: true,
+        message: "Admin authorization successful",
+        user: {
+            id: req.user.id,
+            email: req.user.email,
+            role: req.user.role,
+        },
+    });
 });
+
+// SUPPORT MESSAGES
+router.get("/support-messages", protectAdmin, getSupportMessages);
+
+router.get(
+    "/support-messages/:id",
+    protectAdmin,
+    getSupportMessageById
+);
+
+router.patch(
+    "/support-messages/:id/status",
+    protectAdmin,
+    updateSupportMessageStatus
+);
+
+router.post(
+    "/support-messages/:id/reply",
+    protectAdmin,
+    replyToSupportMessage
+);
+
+router.delete(
+    "/support-messages/:id",
+    protectAdmin,
+    deleteSupportMessage
+);
 
 module.exports = router;

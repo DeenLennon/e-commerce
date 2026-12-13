@@ -12,6 +12,7 @@ import {
   Edit,
   Security,
   Home,
+  Message
 } from "@mui/icons-material";
 
 import useAuth from "../../hooks/useAuth";
@@ -62,9 +63,8 @@ const Profile = () => {
     "Customer";
 
   const initials =
-    `${firstName?.charAt(0) || ""}${
-      lastName?.charAt(0) || ""
-    }`.toUpperCase() || "U";
+    `${firstName?.charAt(0) || ""}${lastName?.charAt(0) || ""
+      }`.toUpperCase() || "U";
 
   return (
     <div className="profile-page">
@@ -220,6 +220,24 @@ const Profile = () => {
                   <strong>My Orders</strong>
                   <span>
                     View and track your orders
+                  </span>
+                </div>
+
+                <ArrowForward />
+              </Link>
+
+              <Link
+                to="/my-support-messages"
+                className="profile-action"
+              >
+                <div className="action-icon purple">
+                  <Message />
+                </div>
+
+                <div>
+                  <strong>My Support Messages</strong>
+                  <span>
+                    View your support requests and replies
                   </span>
                 </div>
 

@@ -1,0 +1,1206 @@
+/* =========================================
+   DIRECTLINKS SUPPORT PAGES
+   Shared support and order tracking styles
+========================================= */
+
+.support-page {
+    min-height: 100vh;
+    background: #f7f8fa;
+    color: #292d32;
+    padding-bottom: 60px;
+
+    * {
+        box-sizing: border-box;
+    }
+
+    button,
+    input {
+        font: inherit;
+    }
+}
+
+/* =========================================
+   SUPPORT HERO
+========================================= */
+
+.support-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 260px;
+    padding: 65px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(120deg, #17191d, #292d32);
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(246, 139, 30, 0.12);
+        pointer-events: none;
+    }
+
+    &::before {
+        width: 300px;
+        height: 300px;
+        top: -180px;
+        left: 8%;
+    }
+
+    &::after {
+        width: 250px;
+        height: 250px;
+        bottom: -170px;
+        right: 8%;
+    }
+}
+
+.support-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+
+    h1 {
+        margin: 12px 0;
+        color: #fff;
+        font-size: clamp(30px, 4vw, 43px);
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    p {
+        margin: 0;
+        color: #d2d4d8;
+        font-size: 15px;
+        line-height: 1.8;
+    }
+}
+
+.support-eyebrow {
+    color: #f68b1e;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+/* =========================================
+   MAIN CONTAINER
+========================================= */
+
+.support-container {
+    width: min(100% - 40px, 1050px);
+    margin: 0 auto;
+    padding-top: 45px;
+}
+
+/* =========================================
+   TRACKING SEARCH CARD
+========================================= */
+
+.track-search-card {
+    width: min(100%, 600px);
+    margin: 0 auto 45px;
+    padding: 35px;
+    background: #fff;
+    border: 1px solid #eceef1;
+    border-radius: 15px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.055);
+    text-align: center;
+
+    h2 {
+        margin: 17px 0 9px;
+        color: #24272c;
+        font-size: 23px;
+        font-weight: 750;
+    }
+
+    > p {
+        max-width: 430px;
+        margin: 0 auto 27px;
+        color: #777e87;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    form {
+        text-align: left;
+    }
+}
+
+.track-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: #fff2e5;
+    color: #f68b1e;
+    font-size: 29px;
+}
+
+/* =========================================
+   FORM INPUTS
+========================================= */
+
+.support-form-group {
+    margin-bottom: 19px;
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333840;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    input {
+        width: 100%;
+        height: 49px;
+        padding: 0 15px;
+        border: 1px solid #dfe2e6;
+        border-radius: 8px;
+        outline: none;
+        background: #fff;
+        color: #292d32;
+        font-size: 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+
+        &::placeholder {
+            color: #a4a9b0;
+        }
+
+        &:focus {
+            border-color: #f68b1e;
+            box-shadow: 0 0 0 3px rgba(246, 139, 30, 0.12);
+        }
+    }
+}
+
+.track-submit-btn {
+    width: 100%;
+    min-height: 49px;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: none;
+    border-radius: 8px;
+    background: #f68b1e;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+
+    &:hover:not(:disabled) {
+        background: #e87508;
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    svg {
+        font-size: 17px;
+    }
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.track-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 0 0 17px;
+    padding: 12px 14px;
+    border: 1px solid #f3caca;
+    border-radius: 8px;
+    background: #fff1f1;
+    color: #c62828;
+    font-size: 13px;
+    line-height: 1.6;
+
+    svg {
+        flex-shrink: 0;
+        margin-top: 2px;
+        font-size: 16px;
+    }
+}
+
+/* =========================================
+   TRACKING RESULTS
+========================================= */
+
+.tracking-results {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    animation: trackingFade 0.35s ease;
+}
+
+@keyframes trackingFade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   TRACKING HEADER
+========================================= */
+
+.tracking-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 25px 28px;
+    border: 1px solid #eceef1;
+    border-radius: 12px;
+    background: #fff;
+
+    span:first-child:not(.order-status-badge) {
+        color: #969ca4;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    h2 {
+        margin: 7px 0;
+        color: #252930;
+        font-size: 23px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    p {
+        margin: 0;
+        color: #858b93;
+        font-size: 13px;
+    }
+}
+
+.order-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: #fff3e5;
+    color: #d8730b;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: capitalize;
+
+    &.delivered {
+        background: #e7f8ee;
+        color: #168447;
+    }
+
+    &.shipped {
+        background: #eaf2ff;
+        color: #2766c2;
+    }
+
+    &.processing {
+        background: #fff5df;
+        color: #a66a00;
+    }
+
+    &.pending {
+        background: #f0f1f3;
+        color: #666e78;
+    }
+
+    &.cancelled {
+        background: #ffeded;
+        color: #c62828;
+    }
+}
+
+/* =========================================
+   GENERAL TRACKING CARDS
+========================================= */
+
+.tracking-card {
+    padding: 26px 28px;
+    border: 1px solid #eceef1;
+    border-radius: 12px;
+    background: #fff;
+
+    > h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 24px;
+        color: #292d32;
+        font-size: 17px;
+        font-weight: 800;
+
+        svg {
+            color: #f68b1e;
+            font-size: 20px;
+        }
+    }
+}
+
+/* =========================================
+   DELIVERY TIMELINE
+========================================= */
+
+.tracking-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.timeline-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+    min-height: 85px;
+    padding-bottom: 25px;
+
+    &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 43px;
+        left: 19px;
+        width: 2px;
+        height: calc(100% - 43px);
+        background: #e5e8ec;
+    }
+
+    &.completed:not(:last-child)::after {
+        background: #f68b1e;
+    }
+
+    &.active .timeline-icon {
+        border-color: #f68b1e;
+        background: #f68b1e;
+        color: #fff;
+        box-shadow: 0 0 0 5px rgba(246, 139, 30, 0.13);
+    }
+}
+
+.timeline-icon {
+    position: relative;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #e1e4e8;
+    border-radius: 50%;
+    background: #fff;
+    color: #a3a9b1;
+    font-size: 17px;
+    transition: all 0.2s;
+
+    .completed & {
+        border-color: #f68b1e;
+        background: #fff2e5;
+        color: #e87508;
+    }
+}
+
+.timeline-info {
+    padding-top: 3px;
+
+    strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #343940;
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0;
+        color: #858b93;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+}
+
+/* =========================================
+   CANCELLED ORDER
+========================================= */
+
+.cancelled-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 19px;
+    border: 1px solid #f4cccc;
+    border-radius: 9px;
+    background: #fff3f3;
+
+    > svg {
+        flex-shrink: 0;
+        color: #d32f2f;
+        font-size: 25px;
+    }
+
+    strong {
+        color: #bd2525;
+        font-size: 15px;
+    }
+
+    p {
+        margin: 7px 0 0;
+        color: #775454;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+}
+
+/* =========================================
+   SHIPPING AND PAYMENT DETAILS
+========================================= */
+
+.tracking-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    span {
+        color: #9298a0;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    strong {
+        color: #333840;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+}
+
+.payment-status {
+    width: fit-content;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: #fff2e5;
+    color: #d8730b !important;
+    font-size: 12px !important;
+    text-transform: capitalize;
+
+    &.paid {
+        background: #e7f8ee;
+        color: #168447 !important;
+    }
+
+    &.failed {
+        background: #ffeded;
+        color: #c62828 !important;
+    }
+
+    &.refunded {
+        background: #eaf2ff;
+        color: #2766c2 !important;
+    }
+}
+
+/* =========================================
+   ORDERED PRODUCTS
+========================================= */
+
+.tracked-products {
+    display: flex;
+    flex-direction: column;
+}
+
+.tracked-product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 17px 0;
+    border-bottom: 1px solid #eff0f2;
+
+    &:first-child {
+        padding-top: 0;
+    }
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.tracked-product-image {
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid #eceef1;
+    border-radius: 9px;
+    background: #f7f8fa;
+    color: #a0a6ae;
+    font-size: 25px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 5px;
+    }
+}
+
+.tracked-product-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    strong {
+        color: #333840;
+        font-size: 14px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        color: #8b9199;
+        font-size: 12px;
+    }
+}
+
+.tracked-product-total {
+    flex-shrink: 0;
+    color: #292d32;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* =========================================
+   ORDER TOTAL SUMMARY
+========================================= */
+
+.tracking-total {
+    max-width: 400px;
+    margin: 20px 0 0 auto;
+    padding-top: 15px;
+    border-top: 1px solid #eceef1;
+
+    > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 9px 0;
+    }
+
+    span {
+        color: #858b93;
+        font-size: 13px;
+    }
+
+    strong {
+        color: #343940;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: right;
+    }
+
+    .grand-total {
+        margin-top: 10px;
+        padding-top: 17px;
+        border-top: 1px dashed #dfe2e6;
+
+        span,
+        strong {
+            color: #22262c;
+            font-size: 17px;
+            font-weight: 850;
+        }
+
+        strong {
+            color: #e87508;
+        }
+    }
+}
+
+/* =========================================
+   CONTACT SUPPORT
+========================================= */
+
+.track-help {
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+    margin-top: 30px;
+    padding: 25px 28px;
+    border: 1px solid #f6dfc5;
+    border-radius: 12px;
+    background: #fff8f0;
+
+    > svg {
+        flex-shrink: 0;
+        color: #f68b1e;
+        font-size: 26px;
+    }
+
+    strong {
+        color: #333840;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    p {
+        margin: 7px 0 12px;
+        color: #858078;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    a {
+        display: inline-block;
+        color: #e87508;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+/* =========================================
+   RESPONSIVE: TABLETS
+========================================= */
+
+@media (max-width: 768px) {
+    .support-hero {
+        min-height: 230px;
+        padding: 50px 20px;
+    }
+
+    .support-container {
+        width: calc(100% - 32px);
+        padding-top: 32px;
+    }
+
+    .track-search-card {
+        padding: 28px 23px;
+        margin-bottom: 32px;
+    }
+
+    .tracking-card {
+        padding: 23px;
+    }
+
+    .tracking-header {
+        padding: 22px;
+    }
+
+    .tracking-details-grid {
+        gap: 20px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE: MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+    .support-page {
+        padding-bottom: 35px;
+    }
+
+    .support-hero {
+        min-height: 205px;
+        padding: 42px 18px;
+
+        h1 {
+            font-size: 29px;
+        }
+
+        p {
+            font-size: 13px;
+        }
+    }
+
+    .support-container {
+        width: calc(100% - 24px);
+        padding-top: 24px;
+    }
+
+    .track-search-card {
+        padding: 25px 18px;
+        border-radius: 12px;
+
+        h2 {
+            font-size: 20px;
+        }
+
+        > p {
+            font-size: 13px;
+        }
+    }
+
+    .track-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 25px;
+    }
+
+    .support-form-group input {
+        height: 46px;
+        font-size: 13px;
+    }
+
+    .track-submit-btn {
+        min-height: 46px;
+    }
+
+    .tracking-results {
+        gap: 14px;
+    }
+
+    .tracking-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 19px;
+
+        h2 {
+            font-size: 19px;
+        }
+    }
+
+    .tracking-card {
+        padding: 20px 17px;
+
+        > h3 {
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+    }
+
+    .tracking-details-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .timeline-step {
+        min-height: 80px;
+        gap: 13px;
+    }
+
+    .timeline-icon {
+        width: 37px;
+        height: 37px;
+        font-size: 15px;
+    }
+
+    .timeline-step:not(:last-child)::after {
+        left: 17px;
+        top: 40px;
+    }
+
+    .timeline-info {
+        strong {
+            font-size: 13px;
+        }
+
+        p {
+            font-size: 12px;
+        }
+    }
+
+    .tracked-product {
+        flex-wrap: wrap;
+        gap: 11px;
+    }
+
+    .tracked-product-image {
+        width: 62px;
+        height: 62px;
+    }
+
+    .tracked-product-info {
+        flex: 1;
+        min-width: 120px;
+
+        strong {
+            font-size: 12px;
+        }
+
+        span {
+            font-size: 11px;
+        }
+    }
+
+    .tracked-product-total {
+        width: 100%;
+        padding-left: 73px;
+        font-size: 13px;
+        text-align: left;
+    }
+
+    .tracking-total {
+        max-width: 100%;
+
+        .grand-total {
+            span,
+            strong {
+                font-size: 15px;
+            }
+        }
+    }
+
+    .track-help {
+        gap: 13px;
+        padding: 20px 17px;
+
+        > svg {
+            font-size: 22px;
+        }
+
+        strong {
+            font-size: 14px;
+        }
+
+        p {
+            font-size: 12px;
+        }
+    }
+}
+
+/* =========================================
+   VERY SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-width: 350px) {
+    .support-container {
+        width: calc(100% - 18px);
+    }
+
+    .track-search-card {
+        padding: 22px 14px;
+    }
+
+    .tracking-card {
+        padding: 17px 13px;
+    }
+
+    .tracked-product-image {
+        width: 52px;
+        height: 52px;
+    }
+
+    .tracked-product-total {
+        padding-left: 63px;
+    }
+}
+
+/* =========================================
+   CONTACT US PAGE
+========================================= */
+
+.contact-layout {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    align-items: start;
+    gap: 35px;
+}
+
+.contact-information {
+    padding: 15px 5px;
+
+    h2 {
+        margin: 12px 0;
+        color: #292d32;
+        font-size: 27px;
+        font-weight: 850;
+        line-height: 1.3;
+    }
+
+    > p {
+        color: #7d848d;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+}
+
+.contact-section-label {
+    color: #f68b1e;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 1.5px;
+}
+
+.contact-intro {
+    margin-bottom: 30px;
+}
+
+.contact-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+
+    > div:last-child {
+        flex: 1;
+        min-width: 0;
+    }
+
+    strong {
+        color: #333840;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    p {
+        margin: 6px 0;
+        color: #858b93;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    a {
+        color: #e87508;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.contact-info-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #fff0df;
+    color: #f68b1e;
+    font-size: 20px;
+}
+
+.contact-info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 35px;
+    padding: 17px;
+    border: 1px solid #f6dfc5;
+    border-radius: 9px;
+    background: #fff8f0;
+
+    svg {
+        flex-shrink: 0;
+        color: #f68b1e;
+        font-size: 19px;
+    }
+
+    p {
+        margin: 0;
+        color: #77716a;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+}
+
+/* CONTACT FORM CARD */
+
+.contact-form-card {
+    padding: 32px;
+    border: 1px solid #eceef1;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.045);
+}
+
+.contact-form-heading {
+    margin-bottom: 27px;
+
+    h2 {
+        margin: 0 0 8px;
+        color: #292d32;
+        font-size: 22px;
+        font-weight: 850;
+    }
+
+    p {
+        margin: 0;
+        color: #858b93;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+}
+
+.contact-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.contact-form-card textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 14px;
+    resize: vertical;
+    border: 1px solid #dfe2e6;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #292d32;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &::placeholder {
+        color: #a4a9b0;
+    }
+
+    &:focus {
+        border-color: #f68b1e;
+        box-shadow: 0 0 0 3px rgba(246, 139, 30, 0.12);
+    }
+}
+
+.contact-submit-btn {
+    width: 100%;
+    min-height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: none;
+    border-radius: 8px;
+    background: #f68b1e;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+
+    &:hover:not(:disabled) {
+        background: #e87508;
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+}
+
+.contact-privacy-note {
+    margin: 13px 0 0;
+    color: #969ca4;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* FORM FEEDBACK */
+
+.contact-feedback {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 13px 15px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+
+    svg {
+        flex-shrink: 0;
+        margin-top: 2px;
+        font-size: 17px;
+    }
+
+    &.success {
+        border-color: #b8e5c9;
+        background: #effaf3;
+        color: #168447;
+    }
+
+    &.error {
+        border-color: #f3caca;
+        background: #fff1f1;
+        color: #c62828;
+    }
+}
+
+/* CONTACT RESPONSIVENESS */
+
+@media (max-width: 850px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .contact-information {
+        padding: 0;
+    }
+
+    .contact-info-note {
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 520px) {
+    .contact-form-card {
+        padding: 23px 17px;
+    }
+
+    .contact-information h2 {
+        font-size: 23px;
+    }
+
+    .contact-form-heading h2 {
+        font-size: 19px;
+    }
+
+    .contact-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .contact-form-card textarea {
+        min-height: 125px;
+    }
+}

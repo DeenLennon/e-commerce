@@ -3,7 +3,7 @@ import useAuth from "../../hooks/useAuth";
 
 import { useState, useEffect, useRef } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { FiGrid, FiBox, FiShoppingBag, FiTag, FiUsers, FiSettings, FiLogOut, FiMenu, FiX, FiSearch, FiBell, } from "react-icons/fi";
+import { FiGrid, FiBox, FiShoppingBag, FiTag, FiUsers, FiSettings, FiLogOut, FiMenu, FiX, FiSearch, FiBell, FiMessageSquare } from "react-icons/fi";
 import "./AdminLayout.scss";
 
 import {
@@ -16,7 +16,8 @@ import {
 const AdminLayout = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const navigate = useNavigate();
-    const { user, logout } = useAuth();
+
+    const { admin, logoutAdmin } = useAuth();
 
     const [notificationOpen, setNotificationOpen] = useState(false);
 
@@ -54,15 +55,20 @@ const AdminLayout = () => {
             icon: FiUsers,
             path: "/admin/customers",
         },
+        {
+            label: "Support Messages",
+            icon: FiMessageSquare,
+            path: "/admin/support-messages",
+        },
     ];
 
     const handleLogout = async () => {
-        await logout();
-        navigate("/login", { replace: true });
+        await logoutAdmin();
+        navigate("/admin/login", { replace: true });
     };
 
     const unreadCount = notifications.filter(
-        (notification) => !notification.read
+        (notification) => !Number(notification.is_read)
     ).length;
 
     const markAsRead = async (id) => {
@@ -377,17 +383,17 @@ const AdminLayout = () => {
 
                         <div className="admin-profile">
                             <div className="admin-avatar">
-                                {user?.first_name?.charAt(0)}
-                                {user?.last_name?.charAt(0)}
+                                {admin?.first_name?.charAt(0)}
+                                {admin?.last_name?.charAt(0)}
                             </div>
 
                             <div className="admin-profile-info">
                                 <strong>
-                                    {user?.first_name} {user?.last_name}
+                                    {admin?.first_name} {admin?.last_name}
                                 </strong>
 
                                 <span>
-                                    {user?.role}
+                                    {admin?.role}
                                 </span>
                             </div>
                         </div>

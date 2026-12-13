@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const {
@@ -8,43 +9,25 @@ const {
     clearUserCart,
 } = require("../controllers/cartController");
 
-const { protect } = require("../middleware/authMiddleware");
+const {
+    protectCustomer,
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// Get current user's cart
-router.get(
-    "/",
-    protect,
-    getCart
-);
+// Get current customer's cart
+router.get("/", protectCustomer, getCart);
 
 // Add product to cart
-router.post(
-    "/items",
-    protect,
-    addItemToCart
-);
+router.post("/items", protectCustomer, addItemToCart);
 
 // Update product quantity
-router.put(
-    "/items/:productId",
-    protect,
-    updateItemInCart
-);
+router.put("/items/:productId", protectCustomer, updateItemInCart);
 
 // Remove product
-router.delete(
-    "/items/:productId",
-    protect,
-    removeItemFromCart
-);
+router.delete("/items/:productId", protectCustomer, removeItemFromCart);
 
 // Clear entire cart
-router.delete(
-    "/",
-    protect,
-    clearUserCart
-);
+router.delete("/", protectCustomer, clearUserCart);
 
 module.exports = router;

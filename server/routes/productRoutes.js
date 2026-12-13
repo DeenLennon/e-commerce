@@ -1,63 +1,75 @@
+
 const express = require("express");
 
 const {
-  getProducts,
-  getProductById,
-  getProductBySlug,
-  createNewProduct,
-  updateExistingProduct,
-  deleteExistingProduct,
+    getProducts,
+    getAdminProducts,
+    getProductById,
+    getProductBySlug,
+    createNewProduct,
+    updateExistingProduct,
+    deleteExistingProduct,
 } = require("../controllers/productController");
 
-const { protect } = require("../middleware/authMiddleware");
-const { adminOnly } = require("../middleware/adminMiddleware");
+const {
+    protectAdmin,
+} = require("../middleware/adminAuthMiddleware");
 
 const {
-  uploadProductImage,
+    uploadProductImage,
 } = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
 
 // ============================================================
-// Public routes
+// PUBLIC ROUTES
 // ============================================================
 
 router.get("/", getProducts);
 
-router.get(
-  "/slug/:slug",
-  getProductBySlug
-);
-
-router.get(
-  "/:id",
-  getProductById
-);
+router.get("/slug/:slug", getProductBySlug);
 
 // ============================================================
-// Admin routes
+// ADMIN ROUTES
 // ============================================================
 
+// Get all products, including inactive and out-of-stock products
+router.get(
+    "/admin",
+    protectAdmin,
+    getAdminProducts
+);
+
+// Create product with multiple images
 router.post(
-  "/",
-  protect,
-  adminOnly,
-  uploadProductImage.array("images", 10),
-  createNewProduct
+    "/",
+    protectAdmin,
+    uploadProductImage.array("images", 10),
+    createNewProduct
 );
 
+// Update product
 router.put(
-  "/:id",
-  protect,
-  adminOnly,
-  updateExistingProduct
+    "/:id",
+    protectAdmin,
+    updateExistingProduct
 );
 
+// Delete product
 router.delete(
-  "/:id",
-  protect,
-  adminOnly,
-  deleteExistingProduct
+    "/:id",
+    protectAdmin,
+    deleteExistingProduct
+);
+
+// ============================================================
+// PUBLIC PRODUCT DETAILS
+// Keep this route LAST
+// ============================================================
+
+router.get(
+    "/:id",
+    getProductById
 );
 
 module.exports = router;

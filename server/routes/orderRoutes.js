@@ -1,21 +1,22 @@
+
 const express = require("express");
 
 const {
-  createNewOrder,
-  getOrders,
-  getMyOrders,
-  getOrderById,
-  getOrderByOrderNumber,
-  changeOrderStatus,
-  changePaymentStatus,
-  removeOrder,
-  getOrderStats,
-  getRecentOrderList,
-  createCheckoutOrder,
+    createNewOrder,
+    getOrders,
+    getMyOrders,
+    getOrderById,
+    getOrderByOrderNumber,
+    changeOrderStatus,
+    changePaymentStatus,
+    removeOrder,
+    getOrderStats,
+    getRecentOrderList,
+    createCheckoutOrder,
 } = require("../controllers/orderController");
 
-const { protect } = require("../middleware/authMiddleware");
-const { adminOnly } = require("../middleware/adminMiddleware");
+const { protectCustomer } = require("../middleware/authMiddleware");
+const { protectAdmin } = require("../middleware/adminAuthMiddleware");
 
 const router = express.Router();
 
@@ -25,47 +26,17 @@ const router = express.Router();
 |--------------------------------------------------------------------------
 */
 
-router.get(
-  "/admin/statistics",
-  protect,
-  adminOnly,
-  getOrderStats
-);
+router.get("/admin/statistics", protectAdmin, getOrderStats);
 
-router.get(
-  "/admin/recent",
-  protect,
-  adminOnly,
-  getRecentOrderList
-);
+router.get("/admin/recent", protectAdmin, getRecentOrderList);
 
-router.get(
-  "/",
-  protect,
-  adminOnly,
-  getOrders
-);
+router.get("/", protectAdmin, getOrders);
 
-router.put(
-  "/:id/status",
-  protect,
-  adminOnly,
-  changeOrderStatus
-);
+router.put("/:id/status", protectAdmin, changeOrderStatus);
 
-router.put(
-  "/:id/payment-status",
-  protect,
-  adminOnly,
-  changePaymentStatus
-);
+router.put("/:id/payment-status", protectAdmin, changePaymentStatus);
 
-router.delete(
-  "/:id",
-  protect,
-  adminOnly,
-  removeOrder
-);
+router.delete("/:id", protectAdmin, removeOrder);
 
 /*
 |--------------------------------------------------------------------------
@@ -73,34 +44,14 @@ router.delete(
 |--------------------------------------------------------------------------
 */
 
-router.post(
-    "/checkout",
-    protect,
-    createCheckoutOrder
-);
+router.post("/checkout", protectCustomer, createCheckoutOrder);
 
-router.post(
-  "/",
-  protect,
-  createNewOrder
-);
+router.post("/", protectCustomer, createNewOrder);
 
-router.get(
-  "/my-orders",
-  protect,
-  getMyOrders
-);
+router.get("/my-orders", protectCustomer, getMyOrders);
 
-router.get(
-  "/number/:orderNumber",
-  protect,
-  getOrderByOrderNumber
-);
+router.get("/number/:orderNumber", protectCustomer, getOrderByOrderNumber);
 
-router.get(
-  "/:id",
-  protect,
-  getOrderById
-);
+router.get("/:id", protectCustomer, getOrderById);
 
 module.exports = router;

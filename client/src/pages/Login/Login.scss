@@ -115,6 +115,23 @@
   }
 }
 
+.login-forgot-password {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+
+  a {
+    color: #e87508;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
 .login-error {
   padding: 12px 14px;
 

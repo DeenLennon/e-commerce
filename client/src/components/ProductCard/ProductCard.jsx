@@ -40,10 +40,10 @@ const ProductCard = ({
     const discountPercentage =
         hasDiscount
             ? Math.round(
-                  ((comparePrice - price) /
-                      comparePrice) *
-                      100
-              )
+                ((comparePrice - price) /
+                    comparePrice) *
+                100
+            )
             : 0;
 
     // STOCK
@@ -85,6 +85,20 @@ const ProductCard = ({
         }
     };
 
+
+    // CONVERT HTML DESCRIPTION TO PLAIN TEXT
+    const stripHtml = (html = "") => {
+        const doc = new DOMParser().parseFromString(
+            html,
+            "text/html"
+        );
+
+        return (doc.body.textContent || "")
+            .replace(/\s+/g, " ")
+            .trim();
+    };
+
+
     // RENDER
 
     return (
@@ -124,10 +138,10 @@ const ProductCard = ({
 
                 {(product.is_featured === 1 ||
                     product.is_featured === true) && (
-                    <span className="product-card__featured">
-                        Featured
-                    </span>
-                )}
+                        <span className="product-card__featured">
+                            Featured
+                        </span>
+                    )}
 
                 {/* OUT OF STOCK */}
 
@@ -164,9 +178,7 @@ const ProductCard = ({
 
                 {product.short_description && (
                     <p className="product-card__description">
-                        {
-                            product.short_description
-                        }
+                        {stripHtml(product.short_description)}
                     </p>
                 )}
 
@@ -229,8 +241,8 @@ const ProductCard = ({
                     {adding
                         ? "Adding..."
                         : isOutOfStock
-                        ? "Out of Stock"
-                        : "Add to Cart"}
+                            ? "Out of Stock"
+                            : "Add to Cart"}
                 </button>
 
             </div>

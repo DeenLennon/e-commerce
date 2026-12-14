@@ -28,6 +28,7 @@ const {
     getDashboardStats,
     getCustomers,
     createCustomer,
+    globalAdminSearch
 } = require("../controllers/adminController");
 
 const {
@@ -64,6 +65,7 @@ router.post(
 
 // DASHBOARD
 router.get("/dashboard", protectAdmin, getDashboardStats);
+router.get("/search", protectAdmin, globalAdminSearch);
 
 // CUSTOMERS
 router.get("/customers", protectAdmin, getCustomers);

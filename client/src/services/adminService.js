@@ -65,3 +65,25 @@ export const deleteOrder = async (id) => {
 
   return response.data;
 };
+
+/*
+  Admin Search
+  scope:
+  - all
+  - products
+  - categories
+  - customers
+  - orders
+  - support
+*/
+
+export const searchAdmin = async (query, scope = "all") => {
+  const response = await api.get("/admin/search", {
+    params: {
+      q: query,
+      scope,
+    },
+  });
+
+  return response.data;
+};

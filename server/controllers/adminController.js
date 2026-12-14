@@ -937,8 +937,365 @@ const createCustomer = async (req, res) => {
 };
 
 
+
+// =====================================================
+// ADMIN: GLOBAL AND SECTION SEARCH
+// GET /api/admin/search?q=samsung&scope=all
+// =====================================================
+
+const globalAdminSearch = async (req, res) => {
+  try {
+    const search = String(req.query.q || "").trim();
+    const requestedScope = String(req.query.scope || "all")
+      .trim()
+      .toLowerCase();
+
+    const scopeAliases = {
+      "support-messages": "support",
+    };
+
+    const scope = scopeAliases[requestedScope] || requestedScope;
+
+    const allowedScopes = [
+      "all",
+      "products",
+      "categories",
+      "customers",
+      "orders",
+      "support",
+    ];
+
+    if (!search || search.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a search term between 1 and 100 characters.",
+      });
+    }
+
+    if (!allowedScopes.includes(scope)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid search scope.",
+      });
+    }
+
+    const term = `%${search}%`;
+
+    const results = {
+      products: [],
+      categories: [],
+      customers: [],
+      orders: [],
+      supportMessages: [],
+    };
+
+    const shouldSearch = (section) =>
+      scope === "all" || scope === section;
+
+    const searches = [];
+
+    // -------------------------------------------------
+    // PRODUCTS + PAID SALES ANALYTICS
+    // -------------------------------------------------
+
+    if (shouldSearch("products")) {
+      searches.push(
+        pool.query(
+          `
+          SELECT
+            p.id,
+            p.name,
+            p.slug,
+            p.sku,
+            p.price,
+            p.stock_quantity,
+            p.status,
+            p.is_featured,
+            p.views_count,
+            p.category_id,
+            c.name AS category_name,
+
+            COALESCE(s.units_sold, 0) AS units_sold,
+            COALESCE(s.revenue, 0) AS revenue,
+            COALESCE(s.order_count, 0) AS order_count
+
+          FROM products p
+
+          LEFT JOIN categories c
+            ON c.id = p.category_id
+
+          LEFT JOIN (
+            SELECT
+              oi.product_id,
+              SUM(oi.quantity) AS units_sold,
+              SUM(oi.subtotal) AS revenue,
+              COUNT(DISTINCT oi.order_id) AS order_count
+
+            FROM order_items oi
+
+            INNER JOIN orders o
+              ON o.id = oi.order_id
+
+            WHERE o.payment_status = 'paid'
+
+            GROUP BY oi.product_id
+          ) s
+            ON s.product_id = p.id
+
+          WHERE
+            p.name LIKE ?
+            OR p.sku LIKE ?
+            OR p.slug LIKE ?
+            OR c.name LIKE ?
+
+          ORDER BY
+            units_sold DESC,
+            p.name ASC
+
+          LIMIT 8
+          `,
+          [term, term, term, term]
+        ).then(([rows]) => {
+          results.products = rows.map((row) => ({
+            ...row,
+            price: Number(row.price) || 0,
+            stock_quantity: Number(row.stock_quantity) || 0,
+            views_count: Number(row.views_count) || 0,
+            units_sold: Number(row.units_sold) || 0,
+            revenue: Number(row.revenue) || 0,
+            order_count: Number(row.order_count) || 0,
+          }));
+        })
+      );
+    }
+
+    // -------------------------------------------------
+    // CATEGORIES
+    // -------------------------------------------------
+
+    if (shouldSearch("categories")) {
+      searches.push(
+        pool.query(
+          `
+          SELECT
+            c.id,
+            c.name,
+            COUNT(p.id) AS product_count
+
+          FROM categories c
+
+          LEFT JOIN products p
+            ON p.category_id = c.id
+
+          WHERE c.name LIKE ?
+
+          GROUP BY c.id, c.name
+
+          ORDER BY c.name ASC
+
+          LIMIT 8
+          `,
+          [term]
+        ).then(([rows]) => {
+          results.categories = rows.map((row) => ({
+            ...row,
+            product_count: Number(row.product_count) || 0,
+          }));
+        })
+      );
+    }
+
+    // -------------------------------------------------
+    // CUSTOMERS
+    // -------------------------------------------------
+
+    if (shouldSearch("customers")) {
+      searches.push(
+        pool.query(
+          `
+          SELECT
+            u.id,
+            u.first_name,
+            u.last_name,
+            u.email,
+            u.phone,
+            u.status,
+            u.created_at,
+
+            COALESCE(o.orders_count, 0) AS orders_count,
+            COALESCE(o.total_spent, 0) AS total_spent
+
+          FROM users u
+
+          LEFT JOIN (
+            SELECT
+              user_id,
+              COUNT(*) AS orders_count,
+
+              SUM(
+                CASE
+                  WHEN payment_status = 'paid'
+                  THEN total_amount
+                  ELSE 0
+                END
+              ) AS total_spent
+
+            FROM orders
+
+            GROUP BY user_id
+          ) o
+            ON o.user_id = u.id
+
+          WHERE
+            u.role <> 'admin'
+            AND (
+              u.first_name LIKE ?
+              OR u.last_name LIKE ?
+              OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?
+              OR u.email LIKE ?
+              OR u.phone LIKE ?
+            )
+
+          ORDER BY u.created_at DESC
+
+          LIMIT 8
+          `,
+          [term, term, term, term, term]
+        ).then(([rows]) => {
+          results.customers = rows.map((row) => ({
+            ...row,
+            orders_count: Number(row.orders_count) || 0,
+            total_spent: Number(row.total_spent) || 0,
+          }));
+        })
+      );
+    }
+
+    // -------------------------------------------------
+    // ORDERS
+    // -------------------------------------------------
+
+    if (shouldSearch("orders")) {
+      searches.push(
+        pool.query(
+          `
+          SELECT
+            o.id,
+            o.order_number,
+            o.user_id,
+            o.total_amount,
+            o.payment_status,
+            o.order_status,
+            o.created_at,
+            o.shipping_first_name,
+            o.shipping_last_name,
+            o.shipping_city,
+            o.shipping_state,
+            o.shipping_country,
+
+            u.first_name AS customer_first_name,
+            u.last_name AS customer_last_name,
+            u.email AS customer_email
+
+          FROM orders o
+
+          LEFT JOIN users u
+            ON u.id = o.user_id
+
+          WHERE
+            o.order_number LIKE ?
+            OR CAST(o.id AS CHAR) LIKE ?
+            OR o.shipping_first_name LIKE ?
+            OR o.shipping_last_name LIKE ?
+            OR CONCAT(
+              o.shipping_first_name,
+              ' ',
+              o.shipping_last_name
+            ) LIKE ?
+            OR u.email LIKE ?
+
+          ORDER BY o.created_at DESC
+
+          LIMIT 8
+          `,
+          [term, term, term, term, term, term]
+        ).then(([rows]) => {
+          results.orders = rows.map((row) => ({
+            ...row,
+            total_amount: Number(row.total_amount) || 0,
+          }));
+        })
+      );
+    }
+
+    // -------------------------------------------------
+    // SUPPORT MESSAGES
+    // -------------------------------------------------
+
+    if (shouldSearch("support")) {
+      searches.push(
+        pool.query(
+          `
+          SELECT
+            id,
+            name,
+            email,
+            subject,
+            message,
+            status,
+            created_at,
+            admin_reply,
+            replied_at
+
+          FROM support_messages
+
+          WHERE
+            name LIKE ?
+            OR email LIKE ?
+            OR subject LIKE ?
+            OR message LIKE ?
+
+          ORDER BY created_at DESC
+
+          LIMIT 8
+          `,
+          [term, term, term, term]
+        ).then(([rows]) => {
+          results.supportMessages = rows;
+        })
+      );
+    }
+
+    // Run the selected searches concurrently.
+    await Promise.all(searches);
+
+    const totalResults = Object.values(results).reduce(
+      (total, section) => total + section.length,
+      0
+    );
+
+    return res.status(200).json({
+      success: true,
+      query: search,
+      scope,
+      totalResults,
+      results,
+    });
+
+  } catch (error) {
+    console.error("Admin search error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to perform admin search.",
+    });
+  }
+};
+
+
 module.exports = {
   getDashboardStats,
   getCustomers,
   createCustomer,
+  globalAdminSearch,
 };

@@ -349,10 +349,6 @@
 
 }
 
-/* ========================================
-   PRODUCT
-======================================== */
-
 
 /* ========================================
    PRODUCT
@@ -377,7 +373,7 @@
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-start;
-  gap: 14px;
+  gap: 5px;
   width: 100%;
   min-width: 0;
 }
@@ -404,7 +400,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
 }
 
@@ -441,7 +437,8 @@
 /* Details: explicitly keep beside the image */
 .products-table .product-cell .product-details {
   display: flex;
-  flex: 1 1 0;
+  flex: 1;
+  height: auto;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
@@ -450,8 +447,10 @@
   min-width: 0;
   max-width: none;
   margin: 0;
-  padding: 0;
+  padding: 5px;
   text-align: left;
+  box-shadow: none;
+  border: none;
 }
 
 .products-table .product-cell .product-details strong {

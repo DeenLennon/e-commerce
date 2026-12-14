@@ -30,6 +30,8 @@ router.get("/admin/statistics", protectAdmin, getOrderStats);
 
 router.get("/admin/recent", protectAdmin, getRecentOrderList);
 
+router.get("/admin/:id", protectAdmin, getOrderById);
+
 router.get("/", protectAdmin, getOrders);
 
 router.put("/:id/status", protectAdmin, changeOrderStatus);
@@ -37,6 +39,8 @@ router.put("/:id/status", protectAdmin, changeOrderStatus);
 router.put("/:id/payment-status", protectAdmin, changePaymentStatus);
 
 router.delete("/:id", protectAdmin, removeOrder);
+
+
 
 /*
 |--------------------------------------------------------------------------

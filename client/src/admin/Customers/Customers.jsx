@@ -5,6 +5,8 @@ import React, {
   useCallback,
 } from "react";
 
+import { useLocation, useNavigate } from "react-router-dom";
+
 import { getCustomers, createCustomer } from "../../services/customerService";
 import {
   Search,
@@ -55,6 +57,9 @@ const Customers = () => {
   const [statusFilter, setStatusFilter] = useState("All");
   const [activeMenu, setActiveMenu] = useState(null);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [savingCustomer, setSavingCustomer] = useState(false);
@@ -143,6 +148,35 @@ const Customers = () => {
   useEffect(() => {
     fetchCustomers();
   }, [fetchCustomers]);
+
+  useEffect(() => {
+    const customerId = location.state?.openCustomerId;
+
+    if (!customerId || loading) return;
+
+    const customer = customers.find(
+      (item) => String(item.id) === String(customerId)
+    );
+
+    if (customer) {
+      setSelectedCustomer(customer);
+    } else {
+      setError("The selected customer could not be found.");
+    }
+
+    // Clear navigation state to prevent reopening on refresh.
+    navigate(location.pathname, {
+      replace: true,
+      state: null,
+    });
+
+  }, [
+    location.state,
+    location.pathname,
+    customers,
+    loading,
+    navigate,
+  ]);
 
   const filteredCustomers = useMemo(() => {
     return customers.filter((customer) => {

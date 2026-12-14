@@ -2,7 +2,7 @@
 import useAuth from "../../hooks/useAuth";
 
 import { useState, useEffect, useRef } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate, useLocation, } from "react-router-dom";
 import { FiGrid, FiBox, FiShoppingBag, FiTag, FiUsers, FiSettings, FiLogOut, FiMenu, FiX, FiSearch, FiBell, FiMessageSquare } from "react-icons/fi";
 import "./AdminLayout.scss";
 
@@ -13,9 +13,19 @@ import {
     clearNotifications as clearNotificationsApi,
 } from "../../services/notificationService";
 
+import { searchAdmin } from "../../services/adminService";
+
 const AdminLayout = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const navigate = useNavigate();
+
+    const location = useLocation();
+
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchResults, setSearchResults] = useState(null);
+    const [searchLoading, setSearchLoading] = useState(false);
+    const [searchError, setSearchError] = useState("");
+    const [searchOpen, setSearchOpen] = useState(false);
 
     const { admin, logoutAdmin } = useAuth();
 
@@ -61,6 +71,24 @@ const AdminLayout = () => {
             path: "/admin/support-messages",
         },
     ];
+
+    const getSearchScope = () => {
+        const path = location.pathname;
+
+        if (path.startsWith("/admin/products")) return "products";
+        if (path.startsWith("/admin/categories")) return "categories";
+        if (path.startsWith("/admin/orders")) return "orders";
+        if (path.startsWith("/admin/customers")) return "customers";
+
+        if (path.startsWith("/admin/support-messages")) {
+            return "support";
+        }
+
+        // Dashboard and other admin pages use global search.
+        return "all";
+    };
+
+    const searchScope = getSearchScope();
 
     const handleLogout = async () => {
         await logoutAdmin();
@@ -170,6 +198,155 @@ const AdminLayout = () => {
         };
     }, []);
 
+    useEffect(() => {
+        const query = searchQuery.trim();
+
+        if (!query) {
+            setSearchResults(null);
+            setSearchLoading(false);
+            setSearchError("");
+            return;
+        }
+
+        let cancelled = false;
+
+        const timeoutId = setTimeout(async () => {
+            try {
+                setSearchLoading(true);
+                setSearchError("");
+
+                const response = await searchAdmin(query, searchScope);
+
+                if (!cancelled) {
+                    setSearchResults(response.results);
+                    setSearchOpen(true);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    console.error("Admin search error:", error);
+
+                    setSearchError(
+                        error.response?.data?.message ||
+                        "Unable to search. Please try again."
+                    );
+
+                    setSearchResults(null);
+                }
+            } finally {
+                if (!cancelled) {
+                    setSearchLoading(false);
+                }
+            }
+        }, 350);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timeoutId);
+        };
+    }, [searchQuery, searchScope]);
+
+    const formatSearchCurrency = (amount) => {
+        return new Intl.NumberFormat("en-NG", {
+            style: "currency",
+            currency: "NGN",
+            maximumFractionDigits: 0,
+        }).format(Number(amount) || 0);
+    };
+
+    const searchSections = [
+        {
+            key: "products",
+            title: "Products",
+            path: "/admin/products",
+            getName: (item) => item.name,
+            getDescription: (item) =>
+                `${item.sku || "No SKU"} · ${item.category_name || "Uncategorised"}`,
+        },
+        {
+            key: "categories",
+            title: "Categories",
+            path: "/admin/categories",
+            getName: (item) => item.name,
+            getDescription: (item) =>
+                `${item.product_count} products`,
+        },
+        {
+            key: "customers",
+            title: "Customers",
+            path: "/admin/customers",
+            getName: (item) =>
+                `${item.first_name} ${item.last_name}`,
+            getDescription: (item) => item.email,
+        },
+        {
+            key: "orders",
+            title: "Orders",
+            path: "/admin/orders",
+            getName: (item) =>
+                item.order_number || `Order #${item.id}`,
+            getDescription: (item) =>
+                `${item.order_status} · ${formatSearchCurrency(item.total_amount)}`,
+        },
+        {
+            key: "supportMessages",
+            title: "Support Messages",
+            path: "/admin/support-messages",
+            getName: (item) => item.subject,
+            getDescription: (item) =>
+                `${item.name} · ${item.email}`,
+        },
+    ];
+
+
+    const handleSearchResultClick = (section, item) => {
+        setSearchOpen(false);
+        setSearchQuery("");
+        setSearchResults(null);
+
+        switch (section) {
+            case "products":
+                navigate(`/admin/products/${item.id}/edit`);
+                break;
+
+            case "categories":
+                navigate("/admin/categories");
+                break;
+
+            case "orders":
+                navigate("/admin/orders", {
+                    state: {
+                        openOrderId: item.id,
+                    },
+                });
+                break;
+
+            case "customers":
+                navigate("/admin/customers", {
+                    state: {
+                        openCustomerId: item.id,
+                    },
+                });
+                break;
+
+            case "supportMessages":
+                navigate("/admin/support-messages", {
+                    state: { openSupportMessageId: item.id },
+                });
+                break;
+
+            default:
+                break;
+        }
+    };
+
+
+    const totalSearchResults = searchResults
+        ? Object.values(searchResults).reduce(
+            (total, items) => total + items.length,
+            0
+        )
+        : 0;
+
     return (
         <div className="admin-layout">
             {/* Mobile Overlay */}
@@ -273,14 +450,145 @@ const AdminLayout = () => {
                             <FiMenu />
                         </button>
 
-                        <div className="admin-search">
-                            <FiSearch />
+                        <div className="admin-search-wrapper">
+                            <div className="admin-search">
+                                <FiSearch className="srch" />
 
-                            <input
-                                type="text"
-                                placeholder="Search..."
-                            />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    placeholder={
+                                        searchScope === "all"
+                                            ? "Search everything..."
+                                            : `Search ${searchScope.replace("-", " ")}...`
+                                    }
+                                    onChange={(e) => {
+                                        setSearchQuery(e.target.value);
+                                        setSearchOpen(true);
+                                    }}
+                                    onFocus={() => {
+                                        if (searchQuery.trim()) {
+                                            setSearchOpen(true);
+                                        }
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Escape") {
+                                            setSearchOpen(false);
+                                        }
+                                    }}
+                                />
+
+                                {searchQuery && (
+                                    <button
+                                        type="button"
+                                        className="admin-search-clear"
+                                        onClick={() => {
+                                            setSearchQuery("");
+                                            setSearchResults(null);
+                                            setSearchOpen(false);
+                                        }}
+                                        aria-label="Clear search"
+                                    >
+                                        <FiX />
+                                    </button>
+                                )}
+                            </div>
+
+                            {searchOpen && searchQuery.trim() && (
+                                <div className="admin-search-dropdown">
+
+                                    {searchLoading && (
+                                        <div className="admin-search-message">
+                                            Searching...
+                                        </div>
+                                    )}
+
+                                    {searchError && (
+                                        <div className="admin-search-message error">
+                                            {searchError}
+                                        </div>
+                                    )}
+
+                                    {!searchLoading && !searchError && searchResults && (
+                                        <>
+                                            <div className="admin-search-summary">
+                                                {totalSearchResults} result
+                                                {totalSearchResults !== 1 ? "s" : ""} found
+                                            </div>
+
+                                            {totalSearchResults === 0 ? (
+                                                <div className="admin-search-message">
+                                                    No results found for "{searchQuery}".
+                                                </div>
+                                            ) : (
+                                                searchSections.map((section) => {
+                                                    const items =
+                                                        searchResults[section.key] || [];
+
+                                                    if (items.length === 0) return null;
+
+                                                    return (
+                                                        <div
+                                                            className="admin-search-section"
+                                                            key={section.key}
+                                                        >
+                                                            <h4>{section.title}</h4>
+
+                                                            {items.map((item) => (
+                                                                <button
+                                                                    type="button"
+                                                                    className="admin-search-result"
+                                                                    key={item.id}
+                                                                    onClick={() =>
+                                                                        handleSearchResultClick(
+                                                                            section.key,
+                                                                            item
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <span className="admin-search-result-info">
+                                                                        <strong>
+                                                                            {section.getName(item)}
+                                                                        </strong>
+
+                                                                        <small>
+                                                                            {section.getDescription(item)}
+                                                                        </small>
+
+                                                                        {section.key === "products" && (
+                                                                            <span className="admin-search-analytics">
+                                                                                <span>
+                                                                                    Sold: {item.units_sold}
+                                                                                </span>
+
+                                                                                <span>
+                                                                                    Revenue: {
+                                                                                        formatSearchCurrency(
+                                                                                            item.revenue
+                                                                                        )
+                                                                                    }
+                                                                                </span>
+
+                                                                                <span>
+                                                                                    Stock: {
+                                                                                        item.stock_quantity
+                                                                                    }
+                                                                                </span>
+                                                                            </span>
+                                                                        )}
+                                                                    </span>
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    );
+                                                })
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            )}
                         </div>
+
                     </div>
 
                     <div className="topbar-right">

@@ -36,6 +36,11 @@ export const getOrderById = async (id) => {
     return response.data;
 };
 
+export const getAdminOrderById = async (id) => {
+    const response = await api.get(`/orders/admin/${id}`);
+    return response.data;
+};
+
 export const deleteOrder = async (id) => {
     const response = await api.delete(`/orders/${id}`);
     return response.data;

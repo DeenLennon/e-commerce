@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import {
     FiSearch,
@@ -31,6 +32,9 @@ import "./SupportMessages.scss";
 const SupportMessages = () => {
     const [messages, setMessages] = useState([]);
     const [selectedMessage, setSelectedMessage] = useState(null);
+
+    const location = useLocation();
+    const navigate = useNavigate();
 
     const [loading, setLoading] = useState(true);
     const [detailLoading, setDetailLoading] = useState(false);
@@ -160,7 +164,7 @@ const SupportMessages = () => {
     // OPEN MESSAGE DETAILS
     // ========================================
 
-    const handleSelectMessage = async (message) => {
+    const handleSelectMessage = useCallback(async (message) => {
         try {
             setSelectedMessage(message);
             setReply("");
@@ -183,7 +187,37 @@ const SupportMessages = () => {
         } finally {
             setDetailLoading(false);
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        const messageId = location.state?.openSupportMessageId;
+
+        if (!messageId || loading) return;
+
+        const message = messages.find(
+            (item) => String(item.id) === String(messageId)
+        ) || {
+            id: messageId,
+            name: "Customer",
+            subject: "Support message",
+            message: "",
+            email: "",
+        };
+
+        handleSelectMessage(message);
+
+        navigate(location.pathname, {
+            replace: true,
+            state: null,
+        });
+    }, [
+        location.state,
+        location.pathname,
+        messages,
+        loading,
+        handleSelectMessage,
+        navigate,
+    ]);
 
     // ========================================
     // UPDATE STATUS
@@ -499,11 +533,10 @@ const SupportMessages = () => {
                                 <button
                                     type="button"
                                     key={message.id}
-                                    className={`support-message-item ${
-                                        selectedMessage?.id === message.id
-                                            ? "selected"
-                                            : ""
-                                    }`}
+                                    className={`support-message-item ${selectedMessage?.id === message.id
+                                        ? "selected"
+                                        : ""
+                                        }`}
                                     onClick={() =>
                                         handleSelectMessage(message)
                                     }
